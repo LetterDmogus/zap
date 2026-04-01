@@ -90,5 +90,5 @@ zap tree
 
 ---
 
-**Dibuat oleh [Nama Kamu] dengan bantuan Gemini AI.**  
+**Dibuat oleh Floaty dengan bantuan Gemini AI.**  
 *Bebas dikembangkan, bebas dibagikan!*
