@@ -2,7 +2,7 @@
 
 **Zap** adalah asisten produktivitas berbasis terminal yang ditenagai oleh **Groq AI**. Dibuat khusus untuk membantu mahasiswa dan developer koding lebih cepat, nugas lebih lancar, dan tetap fokus.
 
-> *"ZAP dikoding oleh Gemini karena perancangnya malas koding, hehe."* — Fun Fact #1
+> *"ZAP dikoding oleh Gemini karena perancangnya malas koding."* — Fun Fact #1
 
 ---
 
