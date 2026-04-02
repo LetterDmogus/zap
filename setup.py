@@ -9,6 +9,8 @@ setup(
         "rich",
         "python-dotenv",
         "groq",
+        "requests",
+        "beautifulsoup4",
     ],
     entry_points={
         "console_scripts": [

@@ -36,6 +36,10 @@ MODELS_ALIAS = {
     "4": "groq/compound-mini"
 }
 
+from rich.live import Live
+
+# ... (MODELS_ALIAS remains the same)
+
 @app.command()
 def ask(
     question: str = typer.Argument(..., help="Pertanyaan untuk Zap"),
@@ -45,22 +49,17 @@ def ask(
     quick: bool = typer.Option(False, "--quick", "-q", help="Mode Quick: 1-2 kalimat."),
 ):
     """Tanya Zap menggunakan Groq AI."""
-    
-    # Prioritas model: 
-    # 1. Flag --model di terminal
-    # 2. DEFAULT_MODEL di .env
-    # 3. Hardcoded default
-    
+
     model_id = None
     if model_alias:
         model_id = MODELS_ALIAS.get(model_alias)
         if not model_id:
             console.print(f"[red]Error: Model alias '{model_alias}' tidak ditemukan.[/red]")
             return
-            
+
     if not model_id:
         model_id = os.getenv("DEFAULT_MODEL", "llama-3.3-70b-versatile")
-    
+
     # Instruksi gaya jawaban
     instruction = "Jawablah pertanyaan berikut dengan gaya asisten yang cerdas."
     if nerd:
@@ -73,11 +72,14 @@ def ask(
     full_prompt = f"{instruction}\n\nPertanyaan: {question}"
 
     client = GroqClient()
-    with console.status(f"[bold green]Zap ({model_id}) is thinking...[/bold green]"):
-        response = client.ask(full_prompt, model=model_id)
-    
     console.print(f"\n[bold cyan]Answer ({model_id}):[/bold cyan]")
-    console.print(Markdown(response))
+
+    full_response = ""
+    with Live(Markdown(""), refresh_per_second=10) as live:
+        for chunk in client.stream_ask(full_prompt, model=model_id):
+            full_response += chunk
+            live.update(Markdown(full_response))
+
 
 @app.callback(invoke_without_command=True)
 def main(ctx: typer.Context):

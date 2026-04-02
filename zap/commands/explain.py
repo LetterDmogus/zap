@@ -1,29 +1,40 @@
 import typer
 import os
 from rich.console import Console
+from rich.live import Live
 from rich.markdown import Markdown
 from zap.api import GroqClient
 
-app = typer.Typer(help="Explain code or errors.")
+app = typer.Typer(help="Explain code, errors, or refactor.")
 console = Console()
 
 @app.callback(invoke_without_command=True)
 def main(
     path: str = typer.Argument(..., help="Path to the file or a string to explain"),
+    refactor: bool = typer.Option(False, "--refactor", "-r", help="Suggest refactored version of the code"),
 ):
-    """Explain the logic of a file or a snippet of code."""
+    """Explain the logic of a file or a snippet of code, with optional refactor."""
     content = ""
+    is_file = False
     if os.path.exists(path):
+        is_file = True
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
     else:
         content = path
 
-    prompt = f"Explain the logic and purpose of the following code or error in a concise and clear way for a developer:\n\n{content}"
+    mode = "explain"
+    if refactor:
+        mode = "refactor"
+        prompt = f"Refactor the following code for better performance, readability, and modern standards. Provide the refactored code and explain the changes:\n\n{content}"
+    else:
+        prompt = f"Explain the logic and purpose of the following code or error. If it is an error, provide a clear explanation and a fix suggestion:\n\n{content}"
     
     client = GroqClient()
-    with console.status("[bold magenta]Zap is explaining...[/bold magenta]"):
-        explanation = client.ask(prompt)
+    console.print(f"\n[bold magenta]Zap is {mode}ing...[/bold magenta]")
     
-    console.print("\n[bold magenta]Explanation:[/bold magenta]")
-    console.print(Markdown(explanation))
+    full_response = ""
+    with Live(Markdown(""), refresh_per_second=10) as live:
+        for chunk in client.stream_ask(prompt):
+            full_response += chunk
+            live.update(Markdown(full_response))
