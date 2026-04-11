@@ -7,7 +7,7 @@ from typing import Optional
 from dotenv import load_dotenv
 
 # Import commands
-from zap.commands import config, summarize, translate, explain, readme, shell, dashboard, timer, todo, ip, tree
+from zap.commands import config, summarize, translate, explain, readme, shell, dashboard, timer, todo, ip, tree, shortcut
 
 # Load env to get defaults
 load_dotenv()
@@ -19,14 +19,19 @@ console = Console()
 app.add_typer(dashboard.app, name="dashboard")
 app.add_typer(config.app, name="config")
 app.add_typer(summarize.app, name="summarize")
+app.add_typer(summarize.app, name="sm", help="Alias for summarize")
 app.add_typer(translate.app, name="translate")
+app.add_typer(translate.app, name="tr", help="Alias for translate")
 app.add_typer(explain.app, name="explain")
+app.add_typer(explain.app, name="ex", help="Alias for explain")
 app.add_typer(readme.app, name="readme")
 app.add_typer(shell.app, name="shell")
 app.add_typer(timer.app, name="timer")
 app.add_typer(todo.app, name="todo")
 app.add_typer(ip.app, name="ip")
 app.add_typer(tree.app, name="tree")
+app.add_typer(shortcut.app, name="shortcut")
+app.add_typer(shortcut.app, name="sc", help="Alias for shortcut")
 
 # Mapping alias untuk mempermudah --model cepat
 MODELS_ALIAS = {
